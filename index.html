@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta name="description" content="Cotizador de productos lumenx">
+    <meta name="keywords" content="Exploradoras, bombilleria, Kenworth, Workstar, Eagle, Pantallas LED, Proyectores, LumenX">
+    <meta name="author" content="LumenX 2025">
+    <meta property="og:title" content="Cotizacion | LumenX">
+    <meta property="og:description" content="Cotizador de productos lumenx">
+    <meta property="og:image" content="https://lumenx.com.co/wp-content/uploads/2024/04/LOGO-LUMENX-02.png">
+    <meta property="og:url" content="https://cotizador.lumenx.com.co/">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="canonical" href="https://cotizador.lumenx.com.co/">
+    <title>Cotizacion | LumenX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="shortcut icon" href="https://lumenx.com.co/wp-content/uploads/2024/04/LOGO-LUMENX-02.png" type="image/x-icon">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.js"
+        integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <script src="/assets/js/response.js"></script>
+        <script src="/assets/js/logger.js"></script>
+        <script src="/assets/js/init.js"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg bg-dark fixed-top border-bottom" data-bs-theme="dark">
+        <div class="container-fluid mx-lg-5">
+            <a class="navbar-brand" href="#">
+                <img src="https://lumenx.com.co/wp-content/uploads/2024/04/LUMENX_BLN.png" alt="" width="100px">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse justify-content-end navbar-collapse" id="navbarNavAltMarkup">
+                <div class="navbar-nav">
+                    <a class="nav-link active" aria-current="page" href="./index.html">Inicio</a>
+                    <a class="nav-link" href="./listar-cotizaciones.html">Cotizaciones</a>
+                    
+                    <!-- Botón de Admin (oculto por defecto) -->
+                    <a class="nav-link d-none" id="admin-link" href="views/panel-admin.html">
+                        <i class="fas fa-lock me-1"></i> Admin
+                    </a>
+                    
+                    <a class="nav-link" id="nombreUsuario">Hola </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="productos">
+        <!-- Tabs para desktop -->
+        <div class="tab d-none d-lg-block">
+            <h2>Categorias</h2>
+            <div style="border-bottom: 2px solid #7b2cb7; margin-bottom:30px;"></div>
+            <!-- Las categorías se cargarán aquí dinámicamente -->
+            <div id="categorias-desktop"></div>
+            <button id="totalPedido" class="tablinks total-pedido mt-5" onclick="openAccesorio(event, 'carrito-compras')">Pedido</button>
+        </div>
+
+        <!-- Select para móvil -->
+        <div class="tab px-2 d-block d-lg-none">
+            <h2>Categorias</h2>
+            <div style="border-bottom: 2px solid #7b2cb7;"></div>
+            <select id="categorySelect" class="w-100 form-select" onchange="openAccesorios()">
+                <option value="">Seleccione una categoría</option>
+                <!-- Las opciones se cargarán aquí dinámicamente -->
+            </select>
+        </div>
+
+        <!-- Contenedor para los productos por categoría -->
+        <div id="contenedor-productos">
+            <!-- Los productos se cargarán aquí dinámicamente -->
+        </div>
+
+        <!-- Carrito de compras -->
+        <div id="carrito-compras" class="tabcontent mt-1">
+            <div class="container contenedor-carrito">
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-12 col-lg-9">
+                        <div class="row justify-content-center">
+                            <div class="col-11 col-lg-4">
+                                <label for="cliente" class="form-label">Nombre cliente <span
+                                        style="color: #7b2cb7; font-weight:bold">*</span></label>
+                                <input type="text" class="form-control" name="cliente" id="cliente">
+                            </div>
+                            <div class="col-11 col-lg-4">
+                                <label for="direccion" class="form-label">Direccion <span
+                                        style="color: #7b2cb7; font-weight:bold">*</span></label>
+                                <input type="text" class="form-control" name="direccion" id="direccion">
+                            </div>
+                            <div class="col-11 col-lg-4">
+                                <label for="telefono" class="form-label">Teléfono <span
+                                        style="color: #7b2cb7; font-weight:bold">*</span></label>
+                                <input type="number" class="form-control" name="telefono" id="telefono">
+                            </div>
+                            <div class="col-11 col-lg-4 mt-lg-3">
+                                <label for="pais" class="form-label">País <span style="color: #7b2cb7; font-weight:bold">*</span></label>
+                                <select id="pais" class="form-select">
+                                    <option value="Colombia">Colombia</option>
+                                    <option value="Argentina">Argentina</option>
+                                    <option value="Brasil">Brasil</option>
+                                    <option value="Bolivia">Bolivia</option>
+                                    <option value="Chile">Chile</option>
+                                    <option value="Costa rica">Costa rica</option>
+                                    <option value="Cuba">Cuba</option>
+                                    <option value="Ecuador">Ecuador</option>
+                                    <option value="El salvador">El salvador</option>
+                                    <option value="Guatemala">Guatemala</option>
+                                    <option value="Honduras">Honduras</option>
+                                    <option value="Mexico">Mexico</option>
+                                    <option value="Nicaragua">Nicaragua</option>
+                                    <option value="Panama">Panamá</option>
+                                    <option value="Paraguay">Paraguay</option>
+                                    <option value="Peru">Peru</option>
+                                    <option value="Republica dominicana">República dominicana</option>
+                                    <option value="Uruguay">Uruguay</option>
+                                    <option value="Venezuela">Venezuela</option>
+                                </select>
+                            </div>
+                            <div class="col-11 col-lg-4 mt-lg-3">
+                                <label for="asesor" class="form-label">Asesor<span
+                                        style="color: #7b2cb7; font-weight:bold">*</span></label>
+                                <select id="asesor" class="form-select">
+                                    <option value="Sergio Sanchez">Sergio Sanchez</option>
+                                    <option value="Jonathan Barrero">Jonathan Barrero</option>
+                                    <option value="Carmiña Solorzano">Carmiña Solorzano</option>
+                                    <option value="Michael Rengifo">Michael Rengifo</option>
+                                </select>
+                            </div>
+
+                            <div class="col-11 col-lg-4 mt-lg-3">
+                                <label for="inversion" class="form-label">Inversión</label>
+                                <input type="number" class="form-control m-1" name="inversion" id="inversion" placeholder="USD">
+                            </div>
+                            <div class="col-11 col-lg-2 mt-lg-3" id="input-descuento">
+                                <label for="descuento" class="form-label">Descuento</label>
+                                <input type="number" class="form-control" name="descuento" id="descuento" min="0" max="100"
+                                    placeholder="(%)">
+                            </div>
+                            <div class="col-11 col-lg-2 mt-lg-3" id="input-trm">
+                                <label for="TRM" class="form-label">TRM</label>
+                                <input type="number" class="form-control" name="TRM" id="TRM">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 d-none d-lg-block align-items-center">
+                        <img class="img-fluid" src="https://lumenx.com.co/wp-content/uploads/2024/04/LUMENX_BLK.png" alt="">
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-lg-11 mt-5 table-responsive">
+                            <h2>Pedido</h2>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>REF</th>
+                                        <th>Nombre del Producto</th>
+                                        <th>Precio</th>
+                                        <th>Cantidad</th>
+                                        <th>Total</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="carrito">
+                                    <!-- Los elementos del carrito se agregarán aquí dinámicamente -->
+                                </tbody>
+                            </table>
+                            <div class="text-end mt-3 total-compra">
+                                <div class="row justify-content-end text-center">
+                                    <div class="col-12 col-lg-4">
+                                        <p><strong>Total Cantidad: </strong> <span id="total-cantidad">0</span></p>
+                                    </div>
+                                    <div class="col-12 col-lg-4">
+                                        <p><strong>Total Compra: </strong> <span id="total-dolar">USD 0.00</span></p>
+                                    </div>
+                                    <div class="col-12 col-lg-4 total-container">
+                                        <p><strong>Total Peso: </strong> <span id="totalPeso"> 0.00</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container">
+                    <hr>
+                    <div class="row align-items-end texto-envio">
+                        <div class="col-12 col-lg-6">
+                        </div>
+                        <div class="col-12 col-lg-6 text-md-end">
+                            <p><strong>Total Cotización:</strong> <span id="totalOperacion">USD 0</span></p>
+                            <button id="vaciar" class="btn btn-dark me-4">Nueva cotizacion <i
+                                    class="fa fa-shopping-cart" aria-hidden="true"></i></button>
+                            <button id="download-pdf" class="btn btn-descargar">Descargar PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-subir-cotizacion" onclick="scrollToTop()"><i class="fa fa-angle-double-up"
+            aria-hidden="true"></i></button>
+    <div class="contenedorCurrency">
+        <div class="botonesCurrency">
+            <button class="btnCurrency" id="CurrencyCop">COP</button>
+            <button class="btnCurrency" id="CurrencyUsd">USD</button>
+        </div>
+    </div>
+
+    <a href="https://api.whatsapp.com/send/?phone=573044735402&text=Hola+%2AIndustrias+Fliv%2A+deseo+ampliar+mas+la+informaci%C3%B3n+acerca+de+sus+productos&type=phone_number&app_absent=0"
+        aria-label="whatsapp"><button class="boton-whatsapp"><i class="fa fa-whatsapp fa-lg"
+                aria-hidden="true"></i></button></a>
+
+    <!-- Scripts -->
+    <script src="https://kit.fontawesome.com/9fc14f6e25.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.3.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.18/jspdf.plugin.autotable.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+        crossorigin="anonymous"></script>
+    <script src="./js/index.js"></script>
+    <script src="./js/crearPDF.js"></script>
+
+    <script>
+        // Verificar sesión
+        fetch('/includes/auth/verificar-sesion.php', { credentials: 'include' })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.autenticado) {
+                    window.location.href = "/views/login.html";
+                } else {
+                    console.log("✅ Sesión activa:", data.usuario);
+                    localStorage.setItem("usuario", data.usuario);
+                    document.getElementById('nombreUsuario').textContent = `Hola, ${data.usuario}`;
+                    
+                    // Mostrar botón de admin si es necesario
+                    if (data.rol === 'admin') {
+                        document.getElementById('admin-link').classList.remove('d-none');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error("Error de sesión:", error);
+                window.location.href = "/views/login.html";
+            });
+
+        // Cargar datos del cliente si existen
+        document.addEventListener("DOMContentLoaded", function() {
+            const nombre = localStorage.getItem('nombre_cliente');
+            const direccion = localStorage.getItem('direccion_cliente');
+            const telefono = localStorage.getItem('telefono_cliente');
+            const pais = localStorage.getItem('pais_cliente');
+            const asesor = localStorage.getItem('asesor_cliente');
+            
+            if (nombre) document.getElementById('cliente').value = nombre;
+            if (direccion) document.getElementById('direccion').value = direccion;
+            if (telefono) document.getElementById('telefono').value = telefono;
+            if (pais) document.getElementById('pais').value = pais;
+            if (asesor) document.getElementById('asesor').value = asesor;
+        });
+
+        // Función para guardar datos del cliente
+        function guardarDatosCliente() {
+            localStorage.setItem('nombre_cliente', document.getElementById('cliente').value);
+            localStorage.setItem('direccion_cliente', document.getElementById('direccion').value);
+            localStorage.setItem('telefono_cliente', document.getElementById('telefono').value);
+            localStorage.setItem('pais_cliente', document.getElementById('pais').value);
+            localStorage.setItem('asesor_cliente', document.getElementById('asesor').value);
+        }
+
+        // Función para desplazarse al inicio
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+    <script src="js/logger.js"></script>
+    <script src="js/init.js"></script>
+</body>
+</html>

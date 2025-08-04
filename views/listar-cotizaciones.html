@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport"
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta name="description" content="Cotizador de productos lumenx">
+    <meta name="keywords" content="Exploradoras, bombilleria, , Kenworth, Workstar, Eagle, Pantallas LED, Proyectores, LumenX">
+    <meta name="author" content="LumenX 2025">
+    <meta property="og:title" content="Cotizacion | LumenX">
+    <meta property="og:description" content="Cotizador de productos lumenx">
+    <meta property="og:image" content="https://lumenx.com.co/wp-content/uploads/2024/04/LOGO-LUMENX-02.png">
+    <meta property="og:url" content="https://cotizador.lumenx.com.co/">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="canonical" href="https://cotizador.lumenx.com.co/">
+    <title>Lista de Cotizaciones | LumenX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="shortcut icon" href="https://lumenx.com.co/wp-content/uploads/2024/04/LOGO-LUMENX-02.png" type="image/x-icon">
+    <link rel="stylesheet" href="./css/style.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.js"
+        integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+
+<style>
+ table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+      font-weight: 600;
+      vertical-align: middle ;
+    }
+    .table th {
+      background-color: #7b2cb7;
+      color: #fff;  
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .productos-columna {
+      width: 600px;
+      max-width: 600px;
+      overflow-x: auto;
+      }
+    
+  </style>
+</head>
+
+<body>
+   <nav class="navbar navbar-expand-lg bg-dark fixed-top border-bottom" data-bs-theme="dark">
+        <div class="container-fluid mx-lg-5">
+            <a class="navbar-brand" href="#"><img src="https://lumenx.com.co/wp-content/uploads/2024/04/LUMENX_BLN.png"
+                    alt="" width="100px" srcset=""></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse  justify-content-end navbar-collapse" id="navbarNavAltMarkup">
+                <div class="navbar-nav">
+                    <a class="nav-link"  href="./index.html">Inicio</a>
+                    <a class="nav-link active " aria-current="page" href="./listar-cotizaciones.html"> Cotizaciones</a>
+                    <a class="nav-link" id="nombreUsuario">Hola </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+  <div class="container-fluid contenedor-principal table-responsive" style="min-height: 50vh;">
+    <div class="row justify-content-between align-items-center mb-3">
+      <div class="col-12 col-md-6">
+        <h2 class="fw-bold">COTIZACIONES</h2>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="filtroCliente"><strong>FILTRAR POR CLIENTE:</strong></label>
+        <input type="text" id="filtroCliente" class="form-control m-1" placeholder="Escribe el nombre del cliente...">
+      </div>
+    </div>
+    <table id="tablaCotizaciones" class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Productos</th>
+          <th>Total</th>
+          <th>Fecha</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button class="btn btn-volver mb-4" onclick="window.history.back()"><i class="fa-solid fa-backward"></i> Volver</button>
+  </div>
+
+  <div class="Footerglobal"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+        crossorigin="anonymous"></script>
+
+  <script src="./js/crearPDF.js"></script>
+  <script src="./js/index.js"></script>
+  <script src="https://kit.fontawesome.com/9fc14f6e25.js" crossorigin="anonymous"></script>
+  <script>
+    fetch('verificar-sesion.php', { credentials: 'include' })
+    .then(res => res.json())
+    .then(data => {
+        if (!data.autenticado) {
+            window.location.href = "/views/login.html";
+        } else {
+            console.log("✅ Sesión activa:", data.usuario);
+            localStorage.setItem("usuario", data.usuario);
+
+            const nombreUsuario = document.getElementById('nombreUsuario');
+            if (nombreUsuario) {
+                nombreUsuario.textContent = `Hola, ${data.usuario}`;
+            }
+
+            // ✅ LLAMAR AQUÍ la función que carga cotizaciones
+            if (typeof cargarCotizaciones === 'function') {
+                cargarCotizaciones(data.usuario);
+            } else {
+                console.warn("⚠️ No se encontró la función cargarCotizaciones");
+            }
+        }
+    })
+    .catch(error => {
+        console.error("Error de sesión:", error);
+        window.location.href = "/views/login.html";
+    });
+
+    const cargarCotizaciones = (usuario) => {
+      fetch('https://cotizador.lumenx.com.co/listar_cotizaciones.php', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            alert("Error al cargar cotizaciones: " + data.error);
+            return;
+          }
+
+          const renderCotizaciones = (filtro = '') => {
+            const tbody = document.querySelector('#tablaCotizaciones tbody');
+            tbody.innerHTML = '';
+
+            const cotizacionesFiltradas = data.filter(cot => cot.cliente.toLowerCase().includes(filtro.toLowerCase()));
+
+            cotizacionesFiltradas.forEach(cotizacion_Lumenx => {
+              const tr = document.createElement('tr');
+              const collapseId = `productosCollapse${cotizacion_Lumenx.id}`;
+
+              let productos = [];
+              try {
+                productos = typeof cotizacion_Lumenx.productos === 'string' ? JSON.parse(cotizacion_Lumenx.productos) : cotizacion_Lumenx.productos;
+              } catch (e) {
+                console.warn("Error al parsear productos:", e);
+              }
+
+              let productosHTML = `
+                <div class="accordion productos-columna" id="accordionProductos${cotizacion_Lumenx.id}">
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading${cotizacion_Lumenx.id}">
+                      <button class="p-2 accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
+                        Ver productos
+                      </button>
+                    </h2>
+                    <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="heading${cotizacion_Lumenx.id}" data-bs-parent="#accordionProductos${cotizacion_Lumenx.id}">
+                      <div class="accordion-body p-0">
+                        <table class="table table-sm table-striped mb-0">
+                          <thead>
+                            <tr>
+                              <th>Imagen</th>
+                              <th>Nombre</th>
+                              <th>Cantidad</th>
+                              <th>Precio</th>
+                              <th>Total</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+              `;
+
+              if (Array.isArray(productos)) {
+                productos.forEach(prod => {
+                  productosHTML += `
+                    <tr>
+                      <td><img src="${prod.imagen || ''}" style="width: 50px;" alt=""></td>
+                      <td>${prod.nombre || ''}</td>
+                      <td>${prod.cantidad || 0}</td>
+                      <td>$${(prod.precio || 0).toLocaleString()}</td>
+                      <td>$${(prod.total || 0).toLocaleString()}</td>
+                    </tr>
+                  `;
+                });
+              } else {
+                productosHTML += `<tr><td colspan="5">No hay productos</td></tr>`;
+              }
+
+              productosHTML += `</tbody></table></div></div></div></div>`;
+
+              tr.innerHTML = `
+                <td>${cotizacion_Lumenx.id}</td>
+                <td>${cotizacion_Lumenx.cliente}</td>
+                <td>${productosHTML}</td>
+                <td>$${(cotizacion_Lumenx.total || 0).toLocaleString()}</td>
+                <td>${cotizacion_Lumenx.fecha || ''}</td>
+              `;
+
+              const tdBoton = document.createElement('td');
+
+              const btnMod = document.createElement('button');
+              btnMod.textContent = 'Modificar';
+              btnMod.className = 'btn btn-sm btn-dark m-2';
+              btnMod.onclick = () => {
+                localStorage.setItem('carrito', JSON.stringify(productos));
+                localStorage.setItem('cotizacion_id', cotizacion_Lumenx.id);
+                localStorage.setItem('direccion_cliente', cotizacion_Lumenx.direccion);
+                localStorage.setItem('nombre_cliente', cotizacion_Lumenx.cliente);
+                localStorage.setItem('pais_cliente', cotizacion_Lumenx.pais);
+                localStorage.setItem('telefono_cliente', cotizacion_Lumenx.telefono);
+                localStorage.setItem('asesor_cliente', cotizacion_Lumenx.asesor);
+                localStorage.setItem('descuento', cotizacion_Lumenx.descuento);
+                window.location.href = 'index.html';
+              };
+
+              const btnDel = document.createElement('button');
+              btnDel.className = 'btn btn-sm btn-danger m-2';
+              btnDel.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+              btnDel.onclick = () => {
+                if (confirm("¿Estás seguro de que deseas eliminar esta cotización?")) {
+                  fetch('https://cotizador.lumenx.com.co/eliminar-cotizacion.php', {
+                    method: 'POST',
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: cotizacion_Lumenx.id })
+                  })
+                  .then(res => res.json())
+                  .then(resp => {
+                    if (resp.success) {
+                      alert("Cotización eliminada correctamente");
+                      location.reload();
+                      renderCotizaciones(document.getElementById('filtroCliente').value);
+                    } else {
+                      alert("Error al eliminar: " + (resp.error || ''));
+                    }
+                  });
+                }
+              };
+
+              tdBoton.appendChild(btnMod);
+              tdBoton.appendChild(btnDel);
+              tr.appendChild(tdBoton);
+              tbody.appendChild(tr);
+            });
+          };
+
+          renderCotizaciones();
+          document.getElementById('filtroCliente').addEventListener('input', function () {
+            renderCotizaciones(this.value);
+          });
+        });
+    };
+  </script>
+</body>
+</html>

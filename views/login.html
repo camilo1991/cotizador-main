@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport"
+    content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+  <meta name="description" content="Login lumenx">
+  <meta name="keywords"
+    content="Exploradoras, bombilleria, , Kenworth, Workstar, Eagle, Pantallas LED, Proyectores, LumenX">
+  <meta name="author" content="LumenX 2025">
+  <meta property="og:title" content="Cotizacion | LumenX">
+  <meta property="og:description" content="Login lumenx">
+  <!-- <meta property="og:image" content="https://lumenx.com.co/wp-content/uploads/2024/04/LOGO-LUMENX-02.png">
+    <meta property="og:url" content="https://cotizador.lumenx.com.co/login">-->
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <!-- <link rel="canonical" href="https://cotizador.lumenx.com.co/login">-->
+  <title>Login | LumenX</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+  <!---->
+  <link rel="shortcut icon" href="https://lumenx.com.co/wp-content/uploads/2024/04/LOGO-LUMENX-02.png"
+    type="image/x-icon">-->
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+    crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg bg-dark fixed-top border-bottom" data-bs-theme="dark">
+    <div class="container-fluid mx-lg-5">
+      <!--<a class="navbar-brand" href="#"><img src="https://lumenx.com.co/wp-content/uploads/2024/04/LUMENX_BLN.png"
+                    alt="" width="100px" srcset=""></a>-->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+        aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse  justify-content-end navbar-collapse" id="navbarNavAltMarkup">
+        <div class="navbar-nav">
+          <a class="nav-link " href="./index.html">Inicio</a>
+          <a class="nav-link" href="./listar-cotizaciones.html"> Cotizaciones</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container contenedor-principal login text-center">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-5">
+        <h2>Iniciar Sesión</h2>
+        <form action="login.php" id="loginForm" method="POST">
+          <div>
+            <input class="w-100" type="text" name="usuario" id=usuario placeholder="Usuario" required />
+          </div>
+          <div>
+            <input class="w-100" type="password" name="contrasena" id="contrasena" placeholder="Contraseña" required />
+          </div>
+          <button type="submit">Iniciar Sesión</button>
+          <span>¿No tienes cuenta? </span><a href="./registrarse.html">Registrate acá</a>
+        </form>
+      </div>
+    </div>
+
+
+  </div>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const usuario = document.getElementById("usuario").value.trim();
+      const clave = document.getElementById("contrasena").value.trim();
+
+      if (!usuario || !clave) {
+        alert("Por favor ingresa ambos campos");
+        return;
+      }
+
+      //fetch("https://cotizador.lumenx.com.co/login.php", {
+      fetch('/includes/auth/login.php', {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ usuario, clave })  // 👈 Enviando correctamente
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            alert("¡Bienvenido!");
+            localStorage.setItem("usuario", data.usuario);
+            localStorage.setItem("rol", data.rol);
+            window.location.href = "./index.html"; // o el panel que uses
+          } else {
+            alert(data.message); // "Usuario o contraseña inválidos"
+          }
+        })
+        .catch(err => {
+          console.error("Error en fetch:", err);
+          alert("Error al conectar con el servidor");
+        });
+    });
+  </script>
+  <script src="https://kit.fontawesome.com/9fc14f6e25.js" crossorigin="anonymous"></script>
+  <script src="./js/crearPDF.js"></script>
+  <script src="./js/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+    crossorigin="anonymous"></script>
+</body>
+
+</html>
